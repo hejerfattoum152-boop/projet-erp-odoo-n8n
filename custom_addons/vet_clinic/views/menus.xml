@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_vet_root" name="Clinique Vétérinaire" sequence="10"/>
+    <menuitem id="menu_vet_animal" name="Animaux" parent="menu_vet_root"
+              action="action_vet_animal" sequence="1"/>
+    <menuitem id="menu_vet_visit" name="Visites et rendez-vous" parent="menu_vet_root"
+              action="action_vet_visit" sequence="2"/>
+</odoo>

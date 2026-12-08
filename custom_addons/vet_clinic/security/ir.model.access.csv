@@ -1,0 +1,3 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_vet_animal_user,vet.animal.user,model_vet_animal,base.group_user,1,1,1,1
+access_vet_visit_user,vet.visit.user,model_vet_visit,base.group_user,1,1,1,1

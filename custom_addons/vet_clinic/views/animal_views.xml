@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_animal_form" model="ir.ui.view">
+        <field name="name">vet.animal.form</field>
+        <field name="model">vet.animal</field>
+        <field name="arch" type="xml">
+            <form string="Dossier Animal">
+                <sheet>
+                    <widget name="web_ribbon" title="Archivé" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_visits" type="object" class="oe_stat_button" icon="fa-stethoscope">
+                            <field name="visit_count" widget="statinfo" string="Visites"/>
+                        </button>
+                    </div>
+                    <field name="image" widget="image" class="oe_avatar"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="Ex : Rex"/></h1>
+                    </div>
+                    <group>
+                        <group string="Identité">
+                            <field name="active" invisible="1"/>
+                            <field name="species"/>
+                            <field name="breed"/>
+                            <field name="gender"/>
+                            <field name="birth_date"/>
+                            <field name="age"/>
+                        </group>
+                        <group string="Propriétaire et suivi">
+                            <field name="owner_id"/>
+                            <field name="owner_phone"/>
+                            <field name="owner_email"/>
+                            <field name="microchip"/>
+                            <field name="weight"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Historique des visites" name="visits">
+                            <field name="visit_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="date"/>
+                                    <field name="reason"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Notes" name="notes">
+                            <field name="notes" placeholder="Allergies, comportement, remarques..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_animal_list" model="ir.ui.view">
+        <field name="name">vet.animal.list</field>
+        <field name="model">vet.animal</field>
+        <field name="arch" type="xml">
+            <list string="Animaux">
+                <field name="name"/>
+                <field name="species"/>
+                <field name="breed"/>
+                <field name="age"/>
+                <field name="owner_id"/>
+                <field name="visit_count"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_animal_search" model="ir.ui.view">
+        <field name="name">vet.animal.search</field>
+        <field name="model">vet.animal</field>
+        <field name="arch" type="xml">
+            <search string="Rechercher un animal">
+                <field name="name"/>
+                <field name="owner_id"/>
+                <field name="microchip"/>
+                <filter name="filter_dog" string="Chiens" domain="[('species', '=', 'dog')]"/>
+                <filter name="filter_cat" string="Chats" domain="[('species', '=', 'cat')]"/>
+                <filter name="filter_archived" string="Archivés" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_species" string="Espèce" context="{'group_by': 'species'}"/>
+                    <filter name="group_owner" string="Propriétaire" context="{'group_by': 'owner_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_vet_animal" model="ir.actions.act_window">
+        <field name="name">Dossiers Animaux</field>
+        <field name="res_model">vet.animal</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Créez votre premier dossier animal</p>
+        </field>
+    </record>
+</odoo>

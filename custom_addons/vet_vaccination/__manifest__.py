@@ -1,15 +1,15 @@
 {
     'name': 'Vet Vaccination',
     'version': '19.0.1.0.0',
-    'category': 'Healthcare',
+    'category': 'Services/Health',
     'summary': 'Gestion du carnet de vaccination',
-    'depends': ['base', 'website'], # J'ai enlevé vet_clinic pour tester
+    'depends': ['vet_clinic', 'website'],
     'data': [
         'security/ir.model.access.csv',
         'views/vaccination_views.xml',
         'views/website_templates.xml',
     ],
     'installable': True,
-    'application': True,
+    'application': False,
+    'license': 'LGPL-3',
 }
-

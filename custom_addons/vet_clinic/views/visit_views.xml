@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_visit_form" model="ir.ui.view">
+        <field name="name">vet.visit.form</field>
+        <field name="model">vet.visit</field>
+        <field name="arch" type="xml">
+            <form string="Visite">
+                <header>
+                    <button name="action_done" string="Marquer terminée" type="object"
+                            class="btn-primary" invisible="state != 'planned'"/>
+                    <button name="action_cancel" string="Annuler" type="object"
+                            invisible="state != 'planned'"/>
+                    <button name="action_reset" string="Replanifier" type="object"
+                            invisible="state == 'planned'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="planned,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="animal_id"/>
+                            <field name="owner_id"/>
+                            <field name="vet_id"/>
+                        </group>
+                        <group>
+                            <field name="date"/>
+                            <field name="duration" widget="float_time"/>
+                            <field name="source"/>
+                            <field name="reminder_sent"/>
+                        </group>
+                    </group>
+                    <group string="Consultation">
+                        <field name="reason"/>
+                        <field name="diagnosis"/>
+                        <field name="treatment"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_visit_list" model="ir.ui.view">
+        <field name="name">vet.visit.list</field>
+        <field name="model">vet.visit</field>
+        <field name="arch" type="xml">
+            <list string="Visites" decoration-muted="state == 'cancelled'" decoration-success="state == 'done'">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="animal_id"/>
+                <field name="owner_id"/>
+                <field name="reason"/>
+                <field name="source"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_visit_calendar" model="ir.ui.view">
+        <field name="name">vet.visit.calendar</field>
+        <field name="model">vet.visit</field>
+        <field name="arch" type="xml">
+            <calendar string="Rendez-vous" date_start="date" date_delay="duration" mode="week">
+                <field name="animal_id"/>
+                <field name="reason"/>
+            </calendar>
+        </field>
+    </record>
+
+    <record id="view_visit_search" model="ir.ui.view">
+        <field name="name">vet.visit.search</field>
+        <field name="model">vet.visit</field>
+        <field name="arch" type="xml">
+            <search string="Rechercher une visite">
+                <field name="name"/>
+                <field name="animal_id"/>
+                <field name="owner_id"/>
+                <filter name="filter_planned" string="Planifiées" domain="[('state', '=', 'planned')]"/>
+                <filter name="filter_done" string="Terminées" domain="[('state', '=', 'done')]"/>
+                <filter name="filter_n8n" string="Créées par l'assistant IA" domain="[('source', '=', 'n8n')]"/>
+                <group>
+                    <filter name="group_state" string="Statut" context="{'group_by': 'state'}"/>
+                    <filter name="group_animal" string="Animal" context="{'group_by': 'animal_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_vet_visit" model="ir.actions.act_window">
+        <field name="name">Visites et rendez-vous</field>
+        <field name="res_model">vet.visit</field>
+        <field name="view_mode">list,calendar,form</field>
+    </record>
+</odoo>
