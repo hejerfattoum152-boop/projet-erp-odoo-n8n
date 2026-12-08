@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="vaccines_page" name="Vaccins">
+        <t t-call="website.layout">
+            <div class="container mt-5">
+                <h1>Carnet de vaccination</h1>
+                <p>Bienvenue sur le portail de vaccination de notre clinique.</p>
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Animal</th>
+                            <th>Vaccin</th>
+                            <th>Prochaine échéance</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Exemple : Rex</td>
+                            <td>Rage</td>
+                            <td>2026-12-31</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </t>
+    </template>
+
+    <record id="page_vaccines" model="website.page">
+        <field name="name">Vaccins</field>
+        <field name="url">/vet/vaccins</field>
+        <field name="view_id" ref="vaccines_page"/>
+        <field name="is_published" eval="True"/>
+    </record>
+</odoo>
