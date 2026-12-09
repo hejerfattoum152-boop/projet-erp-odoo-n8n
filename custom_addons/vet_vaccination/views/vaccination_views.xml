@@ -40,6 +40,8 @@
     </record>
 
     <!-- 4. Le Menu -->
-    <menuitem id="menu_vet_root" name="Vétérinaire" sequence="10"/>
-    <menuitem id="menu_vet_vaccination" name="Carnet de vaccination" parent="menu_vet_root" action="action_vet_vaccination"/>
+    <menuitem id="menu_vet_vaccination" name="Carnet de vaccination"
+          parent="vet_clinic.menu_vet_root"
+          action="action_vet_vaccination"
+          sequence="3"/>
 </odoo>
