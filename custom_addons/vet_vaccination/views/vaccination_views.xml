@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <!-- 1. La vue Liste -->
     <record id="view_vaccination_tree" model="ir.ui.view">
         <field name="name">vet.vaccination.tree</field>
         <field name="model">vet.vaccination</field>
@@ -13,6 +14,7 @@
         </field>
     </record>
 
+    <!-- 2. La vue Formulaire -->
     <record id="view_vaccination_form" model="ir.ui.view">
         <field name="name">vet.vaccination.form</field>
         <field name="model">vet.vaccination</field>
@@ -29,4 +31,15 @@
             </form>
         </field>
     </record>
+
+    <!-- 3. L'Action -->
+    <record id="action_vet_vaccination" model="ir.actions.act_window">
+        <field name="name">Carnet de vaccination</field>
+        <field name="res_model">vet.vaccination</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- 4. Le Menu -->
+    <menuitem id="menu_vet_root" name="Vétérinaire" sequence="10"/>
+    <menuitem id="menu_vet_vaccination" name="Carnet de vaccination" parent="menu_vet_root" action="action_vet_vaccination"/>
 </odoo>

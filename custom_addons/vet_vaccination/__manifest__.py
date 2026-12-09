@@ -1,15 +1,15 @@
 {
     'name': 'Vet Vaccination',
     'version': '19.0.1.0.0',
-    'category': 'Services/Health',
+    'author': 'Hajer',
+    'category': 'Healthcare',
     'summary': 'Gestion du carnet de vaccination',
-    'depends': ['vet_clinic', 'website'],
+    'depends': ['base', 'vet_clinic'],  # Dépend du module de Slim !
     'data': [
         'security/ir.model.access.csv',
         'views/vaccination_views.xml',
-        'views/website_templates.xml',
     ],
     'installable': True,
-    'application': False,
+    'application': True,
     'license': 'LGPL-3',
 }
