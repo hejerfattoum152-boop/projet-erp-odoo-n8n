@@ -1,0 +1,353 @@
+{
+  "name": "workflow1-Assistant rendez-vous",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "rdv",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "*"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        -656,
+        16
+      ],
+      "id": "418db795-2be2-402e-bd84-8e4ad0a7d764",
+      "name": "Webhook",
+      "webhookId": "b371d927-b833-490a-bfe7-1b9290bff5e2"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "models/gemini-3-flash-preview"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=Tu es un assistant de clinique vétérinaire. Extrais les informations de cette demande.\nLa date du jour est {{ $now.format('yyyy-MM-dd') }}. Convertis \"demain\" ou \"lundi prochain\" en date réelle.\nRenvoie UNIQUEMENT un JSON valide avec exactement ces clés :\n{\"nom\":\"\",\"telephone\":\"\",\"type_animal\":\"\",\"nom_animal\":\"\",\"motif\":\"\",\"date\":\"YYYY-MM-DD\",\"heure\":\"HH:MM\"}\nSi une info est absente, mets null.\n\nDemande du client : {{ $json.body.message }}"
+            }
+          ]
+        },
+        "jsonOutput": "={{ false }}",
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -464,
+        16
+      ],
+      "id": "74012050-575b-4435-a6ee-66914473f695",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "nFjVIeMENf4Eemlb",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const item = $input.first().json;\n\n// Récupère le texte renvoyé par Gemini\nconst raw =\n  item.content?.parts?.[0]?.text ||\n  item.output ||\n  item.text ||\n  '';\n\n// Retire les éventuelles balises ```json\nconst clean = raw.replace(/```json|```/g, '').trim();\n\nlet data;\ntry {\n  data = JSON.parse(clean);\n} catch (e) {\n  data = { erreur: true, brut: raw };\n}\n\nreturn [{ json: data }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -160,
+        0
+      ],
+      "id": "852aa38b-e07d-4784-a25e-8253ef58e35c",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "url": "http://odoo:8069/api/vet/availability",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "date",
+              "value": "={{ $json.date }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        80,
+        0
+      ],
+      "id": "86679d63-5b62-4736-8302-3d8094896dc6",
+      "name": "Dispo",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "AKvRm46L2TIe6lJl",
+          "name": "Odoo Vet API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "http://odoo:8069/api/vet/animal/search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "name",
+              "value": "={{ $('Code in JavaScript').first().json.nom_animal }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        304,
+        0
+      ],
+      "id": "203cfa95-6d18-4beb-99bb-2820ccebd040",
+      "name": "Recherche Animal",
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "AKvRm46L2TIe6lJl",
+          "name": "Odoo Vet API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const d = $('Code in JavaScript').first().json;\nconst free = $('Dispo').first().json.free_slots || [];\nconst animals = $('Recherche Animal').all().map(i => i.json).filter(a => a.id);\n\nconst slotFree = !!d.heure && free.includes(d.heure);\nconst animal = animals[0];\n\nreturn [{ json: {\n  ok: slotFree && !!animal,\n  slot_free: slotFree,\n  animal_found: !!animal,\n  animal_id: animal ? animal.id : null,\n  date_time: `${d.date} ${d.heure}`,\n  reason: d.motif,\n  free_slots: free\n}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        528,
+        0
+      ],
+      "id": "53b73eb5-7a74-4be3-9428-cb4203b4b9a1",
+      "name": "Décision"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "1fd40560-ad9d-4bb3-9e58-171e18a27818",
+              "leftValue": "={{ $json.ok }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        752,
+        0
+      ],
+      "id": "cd0ece42-4e82-403b-a3aa-70af60d3ac4d",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://odoo:8069/api/vet/visit",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ animal_id: $json.animal_id, date: $json.date_time, reason: $json.reason }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        976,
+        0
+      ],
+      "id": "474f2596-7f42-4b34-b16f-51460472305f",
+      "name": "Créer visite",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "AKvRm46L2TIe6lJl",
+          "name": "Odoo Vet API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"status\": $json.status, \"reference\": $json.reference, \"message\": $json.status === 'success' ? \"Votre rendez-vous est confirmé.\" : ($json.message || \"Erreur\") } }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1232,
+        16
+      ],
+      "id": "5ab02a64-09e9-4c2f-bde3-f33e4862d1da",
+      "name": "Réponse - RDV confirmé"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"status\": \"unavailable\", \"message\": $json.animal_found ? \"Ce créneau n'est pas disponible.\" : \"Animal introuvable, la clinique vous contactera.\", \"free_slots\": $json.free_slots } }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1024,
+        144
+      ],
+      "id": "484b61fe-8486-4e42-87e1-e69a77ae864b",
+      "name": "Réponse - Créneau indisponible"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Dispo",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Dispo": {
+      "main": [
+        [
+          {
+            "node": "Recherche Animal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recherche Animal": {
+      "main": [
+        [
+          {
+            "node": "Décision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Décision": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Créer visite",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Réponse - Créneau indisponible",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Créer visite": {
+      "main": [
+        [
+          {
+            "node": "Réponse - RDV confirmé",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "e1a88bf5-6dd2-4ea9-8bc8-65f2412ac796",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "c4b9fc8d14a109adfb2aae103bd84ca9e74493a355e3fecc5e979e894aead7b9"
+  },
+  "nodeGroups": [],
+  "id": "0Zj1x7WeXWqoXMcX",
+  "tags": []
+}
